@@ -910,7 +910,7 @@
       </form>
 
       <!-- ============ PREVIEW ============ -->
-      <section class="preview-wrap">
+      <!-- <section class="preview-wrap">
         <span class="preview-label">Live preview · A4</span>
         <div class="scaler" id="scaler">
           <article class="receipt" id="receipt">
@@ -1086,7 +1086,7 @@
             </div>
           </article>
         </div>
-      </section>
+      </section> -->
     </main>
 
     <script>
@@ -1457,7 +1457,10 @@
                 height: 1122,
                 scrollX: 0,
                 scrollY: 0,
-                windowWidth: Math.max(document.documentElement.clientWidth, 794),
+                windowWidth: Math.max(
+                  document.documentElement.clientWidth,
+                  794,
+                ),
               });
               const pdf = new jspdf.jsPDF({
                 unit: "px",
