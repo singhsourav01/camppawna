@@ -263,8 +263,16 @@
         text-transform: uppercase;
         color: var(--muted);
       }
+      .layout > * {
+        min-width: 0;
+      }
+      .preview-wrap {
+        width: 100%;
+        overflow: hidden;
+      }
       .scaler {
-        transform-origin: top center;
+        transform-origin: top left;
+        width: 794px;
       }
 
       /* ---------- The receipt (A4 @ 96dpi = 794 x 1123) ---------- */
@@ -636,6 +644,61 @@
           max-height: none;
         }
       }
+      @media (max-width: 640px) {
+        .topbar {
+          padding: 10px 16px;
+        }
+        .topbar .brand svg {
+          width: 28px;
+          height: 28px;
+        }
+        .topbar .tag {
+          font-size: 0.62rem;
+          letter-spacing: 0.12em;
+        }
+        .layout {
+          padding: 14px;
+          gap: 18px;
+        }
+        .panel {
+          padding: 18px 16px;
+          border-radius: 14px;
+        }
+        /* 16px stops iOS from zooming into fields on focus */
+        input,
+        select,
+        textarea {
+          font-size: 16px;
+          padding: 10px 12px;
+        }
+        .btn {
+          padding: 13px 14px;
+        }
+      }
+      @media (max-width: 420px) {
+        .grid2,
+        .grid3 {
+          grid-template-columns: 1fr;
+        }
+        .grid2 + .grid2,
+        .grid2 + .field {
+          margin-top: 12px;
+        }
+        .grid2 .field,
+        .grid3 .field {
+          margin-bottom: 0;
+        }
+        .grid2,
+        .grid3 {
+          row-gap: 12px;
+        }
+        .actions {
+          grid-template-columns: 1fr;
+        }
+        .topbar .tag {
+          display: none;
+        }
+      }
       @media print {
         @page {
           size: A4;
@@ -656,6 +719,10 @@
         .scaler {
           transform: none !important;
           height: auto !important;
+          width: auto !important;
+        }
+        .preview-wrap {
+          overflow: visible;
         }
         .receipt {
           box-shadow: none;
@@ -1330,8 +1397,11 @@
           const wrap = $("scaler").parentElement;
           const avail = wrap.clientWidth;
           const s = Math.min(1, avail / 794);
-          $("scaler").style.transform = "scale(" + s + ")";
-          $("scaler").style.height = 1122 * s + "px";
+          const sc = $("scaler");
+          sc.style.transform = "scale(" + s + ")";
+          sc.style.height = 1122 * s + "px";
+          // the layout box shrinks to the scaled size so it centres cleanly
+          sc.style.marginRight = -794 * (1 - s) + "px";
         }
 
         function validate() {
@@ -1387,7 +1457,7 @@
                 height: 1122,
                 scrollX: 0,
                 scrollY: 0,
-                windowWidth: document.documentElement.clientWidth,
+                windowWidth: Math.max(document.documentElement.clientWidth, 794),
               });
               const pdf = new jspdf.jsPDF({
                 unit: "px",
