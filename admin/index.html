@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Receipt Generator | Camp Pawna Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      :root {
+        --ink: #0c1a17;
+        --forest: #12261f;
+        --forest-2: #1a3329;
+        --moss: #2f5444;
+        --lake: #8cbcb4;
+        --cream: #f5efe4;
+        --sand: #e9dfcd;
+        --ember: #ef8a3c;
+        --ember-2: #f6b35c;
+        --text: #1d2a25;
+        --muted: #5d6b64;
+        --serif: "Fraunces", Georgia, serif;
+        --sans:
+          "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--text);
+        background: #dfe4e1;
+        min-height: 100vh;
+      }
+
+      /* ---------- Admin shell ---------- */
+      .topbar {
+        background: var(--forest);
+        color: var(--cream);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 28px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .topbar .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        font-size: 0.95rem;
+      }
+      .topbar .brand svg {
+        width: 34px;
+        height: 34px;
+        color: var(--cream);
+      }
+      .topbar .brand small {
+        display: block;
+        font-weight: 600;
+        font-size: 0.66rem;
+        letter-spacing: 0.2em;
+        color: var(--lake);
+      }
+      .topbar .tag {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ember-2);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 28px;
+        padding: 28px;
+        align-items: start;
+      }
+      .panel {
+        background: #fff;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(12, 26, 23, 0.08);
+        position: sticky;
+        top: 90px;
+        max-height: calc(100vh - 118px);
+        overflow-y: auto;
+      }
+      .panel h2 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 1.5rem;
+        margin: 0 0 4px;
+      }
+      .panel .hint {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin: 0 0 18px;
+      }
+      .group-title {
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ember);
+        margin: 22px 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .group-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--sand);
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 12px;
+      }
+      .grid2 .field {
+        margin-bottom: 0;
+      }
+      .grid2 + .field,
+      .grid2 + .grid2 {
+        margin-top: 12px;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .grid3 .field {
+        margin-bottom: 0;
+      }
+      input.auto {
+        background: var(--cream);
+        border-style: dashed;
+        color: var(--moss);
+        font-weight: 700;
+        cursor: default;
+      }
+      .food-warn {
+        color: #b3261e;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: 8px;
+        min-height: 0;
+      }
+      label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--moss);
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        font-size: 0.92rem;
+        color: var(--text);
+        border: 1.5px solid var(--sand);
+        border-radius: 10px;
+        padding: 9px 11px;
+        background: #fcfaf6;
+        outline: none;
+        width: 100%;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 64px;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--ember);
+        background: #fff;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .btn {
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.9rem;
+        border: 0;
+        cursor: pointer;
+        border-radius: 999px;
+        padding: 12px 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition:
+          transform 0.15s,
+          opacity 0.15s;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn[disabled] {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .btn-ember {
+        background: var(--ember);
+        color: #fff;
+        grid-column: 1 / -1;
+        padding: 14px;
+        font-size: 1rem;
+      }
+      .btn-dark {
+        background: var(--forest);
+        color: var(--cream);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--forest);
+        border: 1.5px solid var(--forest);
+      }
+      .error {
+        color: #b3261e;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-top: 10px;
+        min-height: 1em;
+      }
+
+      .preview-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .preview-label {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .scaler {
+        transform-origin: top center;
+      }
+
+      /* ---------- The receipt (A4 @ 96dpi = 794 x 1123) ---------- */
+      .receipt {
+        width: 794px;
+        height: 1122px;
+        background: #fffdf9;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(12, 26, 23, 0.18);
+        font-family: var(--sans);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+      }
+      .r-watermark {
+        position: absolute;
+        left: 50%;
+        top: 54%;
+        width: 460px;
+        height: 460px;
+        transform: translate(-50%, -50%);
+        color: var(--forest);
+        opacity: 0.035;
+        pointer-events: none;
+      }
+      .r-head {
+        background: var(--forest);
+        color: var(--cream);
+        padding: 30px 48px 26px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+      }
+      .r-head::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        height: 6px;
+        background: linear-gradient(90deg, var(--ember), var(--ember-2));
+      }
+      .r-logo {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .r-logo svg {
+        width: 62px;
+        height: 62px;
+        color: var(--cream);
+      }
+      .r-logo .name {
+        font-family: var(--serif);
+        font-size: 32px;
+        line-height: 1;
+        letter-spacing: 0.02em;
+      }
+      .r-logo .name em {
+        color: var(--ember-2);
+        font-style: italic;
+      }
+      .r-logo .sub {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.26em;
+        color: var(--lake);
+        margin-top: 7px;
+      }
+      .r-title {
+        text-align: right;
+      }
+      .r-title .doc {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.3em;
+        color: var(--ember-2);
+      }
+      .r-title .no {
+        font-family: var(--serif);
+        font-size: 22px;
+        margin-top: 6px;
+      }
+      .r-title .meta {
+        font-size: 11.5px;
+        color: #b9c8c0;
+        margin-top: 5px;
+      }
+
+      .r-body {
+        padding: 28px 48px 0;
+        flex: 1;
+        position: relative;
+      }
+      .r-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+      }
+      .r-label {
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ember);
+        margin-bottom: 8px;
+      }
+      .r-guest .gname {
+        font-family: var(--serif);
+        font-size: 26px;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+      .r-guest .gline {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+      .r-stamp {
+        border: 2.5px solid var(--moss);
+        color: var(--moss);
+        border-radius: 10px;
+        padding: 8px 16px;
+        text-align: center;
+        transform: rotate(-6deg);
+        margin-top: 6px;
+      }
+      .r-stamp b {
+        display: block;
+        font-size: 17px;
+        letter-spacing: 0.22em;
+        font-weight: 800;
+      }
+      .r-stamp span {
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        font-weight: 700;
+      }
+      .r-stamp.pending {
+        border-color: var(--ember);
+        color: var(--ember);
+      }
+
+      .r-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        border: 1px solid var(--sand);
+        border-radius: 14px;
+        margin-top: 20px;
+        overflow: hidden;
+        background: rgba(255, 253, 249, 0.85);
+      }
+      .r-card {
+        padding: 12px 18px;
+        border-right: 1px solid var(--sand);
+        border-bottom: 1px solid var(--sand);
+      }
+      .r-card:nth-child(3n) {
+        border-right: 0;
+      }
+      .r-card:nth-last-child(-n + 3) {
+        border-bottom: 0;
+      }
+      .r-card small {
+        display: block;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .r-card b {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-top: 5px;
+      }
+      .r-card span {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .r-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        font-size: 12.5px;
+      }
+      .r-table th {
+        background: var(--forest);
+        color: var(--cream);
+        text-align: left;
+        font-size: 9.5px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        padding: 10px 14px;
+        font-weight: 800;
+      }
+      .r-table th:first-child {
+        border-radius: 8px 0 0 8px;
+      }
+      .r-table th:last-child {
+        border-radius: 0 8px 8px 0;
+      }
+      .r-table td {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--sand);
+      }
+      .r-table .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .r-table td.desc b {
+        display: block;
+        font-weight: 700;
+      }
+      .r-table td.desc span {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .r-totals {
+        display: flex;
+        justify-content: space-between;
+        gap: 28px;
+        margin-top: 18px;
+      }
+      .r-words {
+        flex: 1;
+        font-size: 11.5px;
+        color: var(--muted);
+        padding-top: 6px;
+      }
+      .r-words b {
+        color: var(--ink);
+        font-weight: 700;
+        display: block;
+        margin-top: 4px;
+        font-size: 12.5px;
+      }
+      .r-sum {
+        width: 290px;
+        font-size: 12.5px;
+      }
+      .r-sum div {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 0;
+      }
+      .r-sum .grand {
+        border-top: 1.5px solid var(--ink);
+        margin-top: 4px;
+        padding-top: 9px;
+        font-weight: 800;
+        font-size: 14px;
+      }
+      .r-sum .paid {
+        color: var(--moss);
+        font-weight: 700;
+      }
+      .r-sum .due {
+        background: var(--cream);
+        border-radius: 8px;
+        padding: 9px 12px;
+        margin-top: 6px;
+        font-weight: 800;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .r-sum .due span:last-child {
+        color: var(--ember);
+      }
+
+      .r-notes {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 26px;
+        margin-top: 18px;
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .r-notes ul {
+        margin: 0;
+        padding-left: 15px;
+      }
+      .r-notes li {
+        margin-bottom: 2px;
+      }
+      .r-notes p {
+        margin: 0;
+        white-space: pre-wrap;
+      }
+
+      .r-sign {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 14px;
+      }
+      .r-sign .thanks {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 19px;
+        color: var(--moss);
+      }
+      .r-sign .sig {
+        text-align: center;
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+      .r-sign .sig .line {
+        width: 190px;
+        border-top: 1px solid var(--ink);
+        margin: 0 auto 6px;
+      }
+      .r-sign .sig .who {
+        font-family: var(--serif);
+        font-size: 20px;
+        color: var(--forest);
+        font-style: italic;
+        margin-bottom: 4px;
+      }
+
+      .r-foot {
+        background: var(--forest);
+        color: #c9d6cf;
+        padding: 16px 48px 14px;
+        margin-top: 16px;
+        font-size: 10.5px;
+        line-height: 1.6;
+      }
+      .r-foot .cols {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 20px;
+      }
+      .r-foot b {
+        color: var(--cream);
+        display: block;
+        font-size: 9.5px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .r-foot .fine {
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        margin-top: 12px;
+        padding-top: 9px;
+        display: flex;
+        justify-content: space-between;
+        color: #8fa39a;
+        font-size: 9.5px;
+      }
+
+      @media (max-width: 1100px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .panel {
+          position: static;
+          max-height: none;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 0;
+        }
+        body {
+          background: #fff;
+        }
+        .topbar,
+        .panel,
+        .preview-label {
+          display: none !important;
+        }
+        .layout {
+          display: block;
+          padding: 0;
+        }
+        .scaler {
+          transform: none !important;
+          height: auto !important;
+        }
+        .receipt {
+          box-shadow: none;
+        }
+        * {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 38 L17 14 L24 24 L30 16 L44 38 Z" />
+          <path d="M17 38 L24 27 L31 38" />
+          <path d="M6 43 Q15 40 24 43 T42 43" stroke="#ef8a3c" />
+        </svg>
+        <span>CAMP PAWNA<small>ADMIN</small></span>
+      </div>
+      <span class="tag">Receipt Generator</span>
+    </header>
+
+    <main class="layout">
+      <!-- ============ FORM ============ -->
+      <form class="panel" id="form" autocomplete="off" onsubmit="return false;">
+        <h2>New receipt</h2>
+        <p class="hint">
+          Fill in the booking. The preview updates as you type.
+        </p>
+
+        <div class="group-title">Receipt</div>
+        <div class="grid2">
+          <div class="field">
+            <label for="rNo">Receipt no.</label>
+            <input id="rNo" />
+          </div>
+          <div class="field">
+            <label for="rIssued">Issue date</label>
+            <input id="rIssued" type="date" />
+          </div>
+        </div>
+
+        <div class="group-title">Customer</div>
+        <div class="field">
+          <label for="name">Name *</label>
+          <input id="name" placeholder="Guest full name" />
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" placeholder="98XXXXXXXX" />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="optional" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" placeholder="optional, e.g. Mumbai" />
+        </div>
+
+        <div class="group-title">Booking</div>
+        <div class="grid2">
+          <div class="field">
+            <label for="date">Check-in date *</label>
+            <input id="date" type="date" />
+          </div>
+          <div class="field">
+            <label for="nights">Nights</label>
+            <input id="nights" type="number" min="1" value="1" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="stay">Stay</label>
+          <select id="stay">
+            <option>Regular Camping</option>
+            <option>Tent Camping</option>
+            <option>Triangle Cottage</option>
+            <option>AC Cottage</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="adults">Adults</label>
+            <input id="adults" type="number" min="1" value="2" />
+          </div>
+          <div class="field">
+            <label for="kids">Children</label>
+            <input id="kids" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <div class="group-title">Food preference</div>
+        <p class="hint" style="margin: -2px 0 10px">
+          Enter how many guests eat non-veg and Jain. The rest of the group is
+          counted as veg.
+        </p>
+        <div class="grid3">
+          <div class="field">
+            <label for="nvCount">Non-veg</label>
+            <input id="nvCount" type="number" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="jainCount">Jain</label>
+            <input id="jainCount" type="number" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="vegCount">Veg (auto)</label>
+            <input
+              id="vegCount"
+              type="number"
+              readonly
+              tabindex="-1"
+              class="auto"
+            />
+          </div>
+        </div>
+        <div class="food-warn" id="foodWarn"></div>
+
+        <div class="group-title">Payment</div>
+        <div class="grid2">
+          <div class="field">
+            <label for="rateA">Rate / adult (₹)</label>
+            <input id="rateA" type="number" min="0" value="899" />
+          </div>
+          <div class="field">
+            <label for="rateC">Rate / child (₹)</label>
+            <input id="rateC" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="discount">Discount (₹)</label>
+            <input id="discount" type="number" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="advance">Advance paid (₹)</label>
+            <input id="advance" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="mode">Payment mode</label>
+            <select id="mode">
+              <option>UPI</option>
+              <option>Cash</option>
+              <option>Bank Transfer</option>
+              <option>Card</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txn">Transaction ID</label>
+            <input id="txn" placeholder="optional" />
+          </div>
+        </div>
+
+        <div class="group-title">Notes</div>
+        <div class="field">
+          <label for="notes">Note on receipt</label>
+          <textarea
+            id="notes"
+            placeholder="optional, e.g. Birthday decoration arranged"
+          ></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-ember" id="dl">
+            Download PDF
+          </button>
+          <button type="button" class="btn btn-dark" id="print">Print</button>
+          <button type="button" class="btn btn-ghost" id="newBtn">
+            New receipt
+          </button>
+        </div>
+        <div class="error" id="err"></div>
+      </form>
+
+      <!-- ============ PREVIEW ============ -->
+      <section class="preview-wrap">
+        <span class="preview-label">Live preview · A4</span>
+        <div class="scaler" id="scaler">
+          <article class="receipt" id="receipt">
+            <svg
+              class="r-watermark"
+              width="460"
+              height="460"
+              viewBox="0 0 48 48"
+              fill="none"
+              stroke="#12261f"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 38 L17 14 L24 24 L30 16 L44 38 Z" />
+              <path d="M17 38 L24 27 L31 38" />
+              <path d="M6 43 Q15 40 24 43 T42 43" />
+            </svg>
+
+            <div class="r-head">
+              <div class="r-logo">
+                <svg
+                  width="62"
+                  height="62"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="#f5efe4"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 38 L17 14 L24 24 L30 16 L44 38 Z" />
+                  <path d="M17 38 L24 27 L31 38" />
+                  <path d="M6 43 Q15 40 24 43 T42 43" stroke="#ef8a3c" />
+                </svg>
+                <div>
+                  <div class="name">Camp <em>Pawna</em></div>
+                  <div class="sub">PAWNA LAKE · LONAVALA</div>
+                </div>
+              </div>
+              <div class="r-title">
+                <div class="doc">BOOKING RECEIPT</div>
+                <div class="no" data-o="rNo"></div>
+                <div class="meta">Issued on <span data-o="issued"></span></div>
+              </div>
+            </div>
+
+            <div class="r-body">
+              <div class="r-row">
+                <div class="r-guest">
+                  <div class="r-label">Billed to</div>
+                  <div class="gname" data-o="name"></div>
+                  <div class="gline" data-o="contact"></div>
+                </div>
+                <div class="r-stamp" id="stamp">
+                  <b data-o="status"></b><span data-o="statusSub"></span>
+                </div>
+              </div>
+
+              <div class="r-cards">
+                <div class="r-card">
+                  <small>Check-in</small><b data-o="checkin"></b
+                  ><span>from 4:00 PM</span>
+                </div>
+                <div class="r-card">
+                  <small>Check-out</small><b data-o="checkout"></b
+                  ><span>by 11:00 AM</span>
+                </div>
+                <div class="r-card">
+                  <small>Stay</small><b data-o="stay"></b
+                  ><span data-o="nightsTxt"></span>
+                </div>
+                <div class="r-card">
+                  <small>Adults</small><b data-o="adults"></b
+                  ><span>Guests</span>
+                </div>
+                <div class="r-card">
+                  <small>Children</small><b data-o="kids"></b
+                  ><span data-o="guestsTxt"></span>
+                </div>
+                <div class="r-card">
+                  <small>Food preference</small><b data-o="food"></b
+                  ><span data-o="foodSub"></span>
+                </div>
+              </div>
+
+              <table class="r-table">
+                <thead>
+                  <tr>
+                    <th>Description</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Rate</th>
+                    <th class="num">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="lines"></tbody>
+              </table>
+
+              <div class="r-totals">
+                <div class="r-words">
+                  Amount in words
+                  <b data-o="words"></b>
+                  <div style="margin-top: 10px" data-o="payInfo"></div>
+                </div>
+                <div class="r-sum">
+                  <div><span>Subtotal</span><span data-o="sub"></span></div>
+                  <div id="discRow">
+                    <span>Discount</span><span data-o="disc"></span>
+                  </div>
+                  <div class="grand">
+                    <span>Total</span><span data-o="total"></span>
+                  </div>
+                  <div class="paid">
+                    <span>Advance paid</span><span data-o="adv"></span>
+                  </div>
+                  <div class="due">
+                    <span>Balance at check-in</span><span data-o="bal"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="r-notes">
+                <div>
+                  <div class="r-label">Package includes</div>
+                  <ul>
+                    <li>
+                      Lakeside stay with pillow, mattress, bedsheet &amp;
+                      blanket
+                    </li>
+                    <li>Evening tea &amp; pakoda</li>
+                    <li>Barbeque, 250 g per person (veg / non-veg)</li>
+                    <li>Unlimited dinner, campfire &amp; DJ night</li>
+                    <li>Breakfast: tea, coffee &amp; poha</li>
+                    <li>Games &amp; sports, free parking on site</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="r-label" data-o="notesTitle">Important</div>
+                  <p data-o="notes"></p>
+                </div>
+              </div>
+
+              <div class="r-sign">
+                <div class="thanks">Thank you for choosing Camp Pawna.</div>
+                <div class="sig">
+                  <div class="who">Camp Pawna</div>
+                  <div class="line"></div>
+                  Authorised signatory
+                </div>
+              </div>
+            </div>
+
+            <div class="r-foot">
+              <div class="cols">
+                <div>
+                  <b>Campsite</b>
+                  Thakursai-Aajivli Road, Near Swami Samarth Resto,<br />
+                  Maval, Pune, Maharashtra 410406
+                </div>
+                <div>
+                  <b>Call / WhatsApp</b>
+                  +91 86230 09201<br />+91 96739 08218
+                </div>
+                <div>
+                  <b>Online</b>
+                  camppawna.com<br />camppawna@gmail.com
+                </div>
+              </div>
+              <div class="fine">
+                <span>This is a computer-generated receipt.</span>
+                <span data-o="rNo2"></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const $ = (id) => document.getElementById(id);
+        const out = (key, val) =>
+          document
+            .querySelectorAll('[data-o="' + key + '"]')
+            .forEach((el) => (el.textContent = val));
+
+        const DEFAULT_NOTES =
+          "Check-in from 4:00 PM, check-out by 11:00 AM.\nThe Google Maps location is shared after confirmation.\nSwimming in the lake is not allowed.\nThe balance is payable at check-in.";
+
+        const pad = (n) => String(n).padStart(2, "0");
+        const isoToday = () => {
+          const d = new Date();
+          return (
+            d.getFullYear() +
+            "-" +
+            pad(d.getMonth() + 1) +
+            "-" +
+            pad(d.getDate())
+          );
+        };
+        const parseISO = (s) => {
+          if (!s) return null;
+          const [y, m, d] = s.split("-").map(Number);
+          return new Date(y, m - 1, d);
+        };
+        const fmtDate = (d) =>
+          d
+            ? d.toLocaleDateString("en-IN", {
+                weekday: "short",
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "—";
+        const fmtShort = (d) =>
+          d
+            ? d.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "—";
+        const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+        const num = (id, min = 0) =>
+          Math.max(min, Math.floor(Number($(id).value) || 0));
+
+        /* ---- Indian-system number to words ---- */
+        const ONES = [
+          "",
+          "One",
+          "Two",
+          "Three",
+          "Four",
+          "Five",
+          "Six",
+          "Seven",
+          "Eight",
+          "Nine",
+          "Ten",
+          "Eleven",
+          "Twelve",
+          "Thirteen",
+          "Fourteen",
+          "Fifteen",
+          "Sixteen",
+          "Seventeen",
+          "Eighteen",
+          "Nineteen",
+        ];
+        const TENS = [
+          "",
+          "",
+          "Twenty",
+          "Thirty",
+          "Forty",
+          "Fifty",
+          "Sixty",
+          "Seventy",
+          "Eighty",
+          "Ninety",
+        ];
+        function two(n) {
+          return n < 20
+            ? ONES[n]
+            : TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "");
+        }
+        function three(n) {
+          const h = Math.floor(n / 100),
+            r = n % 100;
+          return (
+            (h ? ONES[h] + " Hundred" + (r ? " " : "") : "") + (r ? two(r) : "")
+          );
+        }
+        function words(n) {
+          n = Math.round(n);
+          if (n === 0) return "Zero";
+          const parts = [];
+          const crore = Math.floor(n / 10000000);
+          n %= 10000000;
+          const lakh = Math.floor(n / 100000);
+          n %= 100000;
+          const thousand = Math.floor(n / 1000);
+          n %= 1000;
+          if (crore) parts.push(words(crore) + " Crore");
+          if (lakh) parts.push(two(lakh) + " Lakh");
+          if (thousand) parts.push(two(thousand) + " Thousand");
+          if (n) parts.push(three(n));
+          return parts.join(" ");
+        }
+
+        /* ---- Receipt number: CP-YYYY-0001, counter kept in this browser ---- */
+        const store = {
+          get(k) {
+            try {
+              return localStorage.getItem(k);
+            } catch (e) {
+              return null;
+            }
+          },
+          set(k, v) {
+            try {
+              localStorage.setItem(k, v);
+            } catch (e) {}
+          },
+        };
+        function nextReceiptNo() {
+          const y = new Date().getFullYear();
+          const key = "cp_receipt_seq_" + y;
+          const seq = (Number(store.get(key)) || 0) + 1;
+          return {
+            no: "CP-" + y + "-" + String(seq).padStart(4, "0"),
+            key,
+            seq,
+          };
+        }
+        function commitReceiptNo() {
+          const m = /^CP-(\d{4})-(\d+)$/.exec($("rNo").value.trim());
+          if (!m) return;
+          const key = "cp_receipt_seq_" + m[1];
+          const seq = Number(m[2]);
+          if (seq > (Number(store.get(key)) || 0)) store.set(key, seq);
+        }
+
+        /* Food split: non-veg and Jain are entered, veg is the rest of the group */
+        function foodSplit() {
+          const total = num("adults") + num("kids");
+          const nv = num("nvCount");
+          const jain = num("jainCount");
+          return {
+            total,
+            nv,
+            jain,
+            veg: Math.max(0, total - nv - jain),
+            over: nv + jain > total,
+          };
+        }
+
+        function render() {
+          const name = $("name").value.trim();
+          const checkin = parseISO($("date").value);
+          const nights = num("nights", 1);
+          const checkout = checkin
+            ? new Date(checkin.getTime() + nights * 86400000)
+            : null;
+          const adults = num("adults", 0);
+          const kids = num("kids", 0);
+          const rateA = num("rateA");
+          const rateC = num("rateC");
+          const discount = num("discount");
+          const advance = num("advance");
+          const stay = $("stay").value;
+          const fs = foodSplit();
+          $("vegCount").value = fs.veg;
+          $("foodWarn").textContent = fs.over
+            ? "Non-veg + Jain (" +
+              (fs.nv + fs.jain) +
+              ") is more than the " +
+              fs.total +
+              " guests."
+            : "";
+
+          out("rNo", $("rNo").value || "—");
+          out("rNo2", "Receipt " + ($("rNo").value || "—"));
+          out("issued", fmtShort(parseISO($("rIssued").value)));
+          out("name", name || "Guest name");
+          const contact = [
+            $("phone").value.trim() &&
+              "+91 " +
+                $("phone")
+                  .value.trim()
+                  .replace(/^\+?91[\s-]?/, ""),
+            $("email").value.trim(),
+            $("city").value.trim(),
+          ].filter(Boolean);
+          out("contact", contact.join("  ·  ") || "Contact details");
+          out("checkin", fmtDate(checkin));
+          out("checkout", fmtDate(checkout));
+          out("stay", stay);
+          out(
+            "nightsTxt",
+            nights + (nights > 1 ? " nights" : " night") + " stay",
+          );
+          out("adults", adults);
+          out("kids", kids);
+          out("guestsTxt", adults + kids + " guests in total");
+          const parts = [
+            [fs.veg, "Veg"],
+            [fs.nv, "Non-Veg"],
+            [fs.jain, "Jain"],
+          ].filter((p) => p[0] > 0);
+          if (parts.length === 1) {
+            out("food", "All " + parts[0][1]);
+            out(
+              "foodSub",
+              parts[0][0] + (parts[0][0] > 1 ? " guests" : " guest"),
+            );
+          } else if (parts.length > 1) {
+            out("food", parts.map((p) => p[0] + " " + p[1]).join(" · "));
+            out("foodSub", "Mixed group of " + fs.total);
+          } else {
+            out("food", "—");
+            out("foodSub", "");
+          }
+
+          /* line items */
+          const lines = [];
+          const nightsLabel = nights > 1 ? " × " + nights + " nights" : "";
+          lines.push({
+            d: stay + " · Adult",
+            s: "Stay, meals & activities" + nightsLabel,
+            q: adults,
+            r: rateA * nights,
+          });
+          if (kids > 0)
+            lines.push({
+              d: stay + " · Child",
+              s: rateC
+                ? "Stay, meals & activities" + nightsLabel
+                : "Complimentary",
+              q: kids,
+              r: rateC * nights,
+            });
+          const tbody = $("lines");
+          tbody.innerHTML = "";
+          let sub = 0;
+          lines.forEach((l) => {
+            const amt = l.q * l.r;
+            sub += amt;
+            const tr = document.createElement("tr");
+            tr.innerHTML =
+              '<td class="desc"><b></b><span></span></td><td class="num"></td><td class="num"></td><td class="num"></td>';
+            tr.children[0].children[0].textContent = l.d;
+            tr.children[0].children[1].textContent = l.s;
+            tr.children[1].textContent = l.q;
+            tr.children[2].textContent = inr(l.r);
+            tr.children[3].textContent = inr(amt);
+            tbody.appendChild(tr);
+          });
+          const disc = Math.min(discount, sub);
+          const total = sub - disc;
+          const adv = Math.min(advance, total);
+          const bal = total - adv;
+
+          $("discRow").classList.toggle("hidden", disc === 0);
+          out("sub", inr(sub));
+          out("disc", "− " + inr(disc));
+          out("total", inr(total));
+          out("adv", inr(adv));
+          out("bal", inr(bal));
+          out("words", "Rupees " + words(total) + " Only");
+
+          const txn = $("txn").value.trim();
+          out(
+            "payInfo",
+            adv > 0
+              ? "Advance received via " +
+                  $("mode").value +
+                  (txn ? " · Ref: " + txn : "")
+              : "No advance received yet.",
+          );
+
+          const stamp = $("stamp");
+          if (adv >= total && total > 0) {
+            out("status", "PAID");
+            out("statusSub", "IN FULL");
+            stamp.classList.remove("pending");
+          } else if (adv > 0) {
+            out("status", "CONFIRMED");
+            out("statusSub", "ADVANCE RECEIVED");
+            stamp.classList.remove("pending");
+          } else {
+            out("status", "PENDING");
+            out("statusSub", "PAYMENT AWAITED");
+            stamp.classList.add("pending");
+          }
+
+          const notes = $("notes").value.trim();
+          out("notesTitle", notes ? "Note" : "Important");
+          out("notes", notes || DEFAULT_NOTES);
+        }
+
+        /* ---- scale the A4 preview to the available width ---- */
+        function fit() {
+          const wrap = $("scaler").parentElement;
+          const avail = wrap.clientWidth;
+          const s = Math.min(1, avail / 794);
+          $("scaler").style.transform = "scale(" + s + ")";
+          $("scaler").style.height = 1122 * s + "px";
+        }
+
+        function validate() {
+          const errs = [];
+          if (!$("name").value.trim()) errs.push("guest name");
+          if (!$("date").value) errs.push("check-in date");
+          if (num("adults") + num("kids") === 0)
+            errs.push("at least one guest");
+          if (foodSplit().over)
+            errs.push("a food split that matches the guest count");
+          $("err").textContent = errs.length
+            ? "Please add: " + errs.join(", ") + "."
+            : "";
+          return errs.length === 0;
+        }
+
+        function fileName() {
+          const slug =
+            $("name")
+              .value.trim()
+              .replace(/[^a-z0-9]+/gi, "-")
+              .replace(/^-|-$/g, "") || "guest";
+          return ($("rNo").value || "receipt") + "_" + slug + ".pdf";
+        }
+
+        async function download() {
+          if (!validate()) return;
+          const btn = $("dl");
+          btn.disabled = true;
+          btn.textContent = "Generating…";
+          try {
+            await document.fonts.ready;
+            // Capture an unscaled copy pinned to the page origin, so the
+            // preview's scaling and the page scroll don't shift the PDF.
+            const holder = document.createElement("div");
+            holder.style.cssText =
+              "position:absolute;left:0;top:0;width:794px;z-index:-1;pointer-events:none;";
+            const el = $("receipt").cloneNode(true);
+            el.removeAttribute("id");
+            el.style.boxShadow = "none";
+            holder.appendChild(el);
+            document.body.appendChild(holder);
+            const scrollY = window.scrollY;
+            window.scrollTo(0, 0);
+            try {
+              const canvas = await html2canvas(el, {
+                scale: 3,
+                useCORS: true,
+                backgroundColor: "#fffdf9",
+                x: 0,
+                y: 0,
+                width: 794,
+                height: 1122,
+                scrollX: 0,
+                scrollY: 0,
+                windowWidth: document.documentElement.clientWidth,
+              });
+              const pdf = new jspdf.jsPDF({
+                unit: "px",
+                format: [794, 1122],
+                orientation: "portrait",
+                hotfixes: ["px_scaling"],
+              });
+              pdf.addImage(
+                canvas.toDataURL("image/jpeg", 0.95),
+                "JPEG",
+                0,
+                0,
+                794,
+                1122,
+              );
+              pdf.setProperties({
+                title: "Camp Pawna receipt " + $("rNo").value,
+                author: "Camp Pawna",
+              });
+              pdf.save(fileName());
+            } finally {
+              holder.remove();
+              window.scrollTo(0, scrollY);
+            }
+            commitReceiptNo();
+          } catch (e) {
+            $("err").textContent = "Could not create the PDF: " + e.message;
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Download PDF";
+          }
+        }
+
+        function reset() {
+          $("form").reset();
+          $("rNo").value = nextReceiptNo().no;
+          $("rIssued").value = isoToday();
+          $("err").textContent = "";
+          render();
+        }
+
+        $("form").addEventListener("input", render);
+        $("form").addEventListener("change", render);
+        $("dl").addEventListener("click", download);
+        $("print").addEventListener("click", () => {
+          if (!validate()) return;
+          commitReceiptNo();
+          window.print();
+        });
+        $("newBtn").addEventListener("click", reset);
+        window.addEventListener("resize", fit);
+
+        reset();
+        fit();
+        document.fonts && document.fonts.ready.then(fit);
+      })();
+    </script>
+  </body>
+</html>
